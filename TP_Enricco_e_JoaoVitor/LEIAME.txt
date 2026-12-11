@@ -1,0 +1,42 @@
+Trabalhos Praticos de Estruturas de Dados 2
+Alunos: Enricco Augusto Rodrigues Faria (0117036)
+        Joao Vitor Da Silva Silverio (0117181)
+Professor: Walace de Almeida Rodrigues
+
+Como compilar e executar
+  make
+  ./tp
+
+Arquivos
+  pilha.c/.h, fila.c/.h, lista.c/.h  TADs basicas (1o trabalho)
+  grafo.c/.h                         TAD Grafo (2o trabalho)
+  caminho.c/.h                       Gcaminho, caminho entre dois vertices (2o trabalho)
+  algoritmos.c/.h                    AGM, BEL, BEP, CMC e CC (3o trabalho)
+  main.c                             menu principal
+  entrada.c/.h                       leitura do teclado
+  menu_tads.c/.h                     menus da pilha, fila e lista
+  menu_grafo.c/.h                    opcoes do menu que usam o grafo
+  imagem.c/.h                        arquivo .dot e imagem do grafo
+  grafos/                            arquivos de grafo para teste
+
+Grafos de exemplo (pasta grafos/)
+  figura1.txt          grafo dirigido da figura 1 do enunciado
+  figura2.txt          grafo nao dirigido da figura 2 do enunciado
+  ponderado.txt        grafo nao dirigido e conexo, 6 vertices e 9 arestas
+  ponderado_pesos.txt  pesos do ponderado.txt (opcao 7, depois 3)
+
+Formato do arquivo de grafo
+  1a linha: numero de vertices e numero de arestas
+  demais linhas: uma aresta por linha "partida chegada"
+  Os vertices sao numerados a partir de 1.
+
+Imagem do grafo (opcao 9)
+  Salva o grafo no formato .dot. Para gerar e abrir a imagem PNG
+  e preciso ter o Graphviz instalado:
+    Linux:   sudo apt install graphviz
+    Windows: https://graphviz.org/download/
+
+Arquivos .dot gerados automaticamente
+  Opcao 10 (Gcaminho): caminho_A_B.dot, com o caminho de A ate B em vermelho
+  Opcao 11 (AGM):      agm.dot, com as arestas da AGM em vermelho
+  Para gerar a imagem: dot -Tpng agm.dot -o agm.png
