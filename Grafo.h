@@ -1,5 +1,13 @@
 #pragma once
 
+/*
+ * Convenções da TAD (conforme o enunciado):
+ * - vértices e arestas recebem identificadores 1, 2, 3, ... na ordem
+ *   de criação;
+ * - o valor 0 indica vértice ou aresta inexistente;
+ * - arestas múltiplas e laços são permitidos.
+ */
+
 typedef struct aresta Aresta;
 typedef struct vertice Vertice;
 typedef struct grafo Grafo;
@@ -62,6 +70,12 @@ int GInumeroArestasMax(Grafo* grafo);
 /* Arquivos */
 
 Grafo* GGcarregaGrafo(char* f);
+
+/*
+ * Extensão da interface original: carrega o grafo do arquivo
+ * informando se as arestas são dirigidas (1) ou não (0).
+ */
+Grafo* GGcarregaGrafoTipo(char* f, int dirigido);
 
 int GBsalvaGrafo(Grafo* grafo, char* nomeArquivo);
 

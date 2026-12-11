@@ -1,10 +1,16 @@
 CC = gcc
 CFLAGS = -std=c99 -Wall -Wextra -pedantic
 
+FONTES = main.c Pilha.c Fila.c Lista.c Grafo.c caminho.c Terminal.c
+CABECALHOS = Pilha.h Fila.h Lista.h Grafo.h caminho.h Terminal.h
+
 all: main
 
-main: main.c AlgoritmoGrafo.c AlgoritmoGrafo.h Fila.c Fila.h Lista.c Lista.h Pilha.c Pilha.h Grafo.c Grafo.h
-	$(CC) $(CFLAGS) -DGRAFO_SEM_MAIN main.c AlgoritmoGrafo.c Fila.c Lista.c Pilha.c Grafo.c -o main
+main: $(FONTES) $(CABECALHOS)
+	$(CC) $(CFLAGS) -DGRAFO_SEM_MAIN $(FONTES) -o main
+
+run: main
+	./main
 
 clean:
 	$(RM) main

@@ -87,8 +87,8 @@ Grafo* GGcriaGrafoTipo(int v, int a, int dirigido) {
 
     grafo->dirigido = dirigido;
 
-    grafo->proximoIdVertice = 0;
-    grafo->proximoIdAresta = 0;
+    grafo->proximoIdVertice = 1;
+    grafo->proximoIdAresta = 1;
 
     grafo->qtdVertices = 0;
     grafo->maxVertices = v;
@@ -123,7 +123,7 @@ Grafo* GGcriaGrafoTipo(int v, int a, int dirigido) {
 /* Informa se o grafo é dirigido. */
 int GehDirigido(Grafo* grafo) {
     if (grafo == NULL) {
-        return -1;
+        return 0;
     }
 
     return grafo->dirigido;
@@ -209,23 +209,23 @@ int GBexisteIdVertice(Grafo* grafo, int id) {
 /* Retorna o ID do primeiro vértice do grafo. */
 int GVprimeiroVertice(Grafo* grafo) {
     if (grafo == NULL || grafo->qtdVertices == 0) {
-        return -1;
+        return 0;
     }
 
     return grafo->vertices[0]->id;
 }
 int GVproximoVertice(Grafo* grafo, int v1) {
     if (grafo == NULL) {
-        return -1;
+        return 0;
     }
 
-    int proximo = -1;
+    int proximo = 0;
 
     for (int i = 0; i < grafo->qtdVertices; i++) {
         int id = grafo->vertices[i]->id;
 
         if (id > v1) {
-            if (proximo == -1 || id < proximo) {
+            if (proximo == 0 || id < proximo) {
                 proximo = id;
             }
         }
@@ -332,12 +332,9 @@ Aresta* GAcriaAresta(Grafo* grafo, int v1, int v2) {
     }
 
     /*
-     * Não permite arestas paralelas.
-     * Em grafos não dirigidos, a ordem dos vértices não importa.
+     * Arestas múltiplas e laços são permitidos, conforme o enunciado:
+     * cada chamada cria uma nova aresta com identificador próprio.
      */
-    if (GBexisteAresta(grafo, v1, v2)) {
-        return NULL;
-    }
 
     /* Aloca a estrutura da aresta. */
     Aresta* aresta = malloc(sizeof(Aresta));
@@ -589,7 +586,7 @@ Aresta* GApegaAresta(Grafo* grafo, int v1, int v2) {
 /* Retorna o menor ID de aresta existente. */
 int GAprimeiraAresta(Grafo* grafo) {
     if (grafo == NULL || grafo->qtdArestas == 0) {
-        return -1;
+        return 0;
     }
 
     int menorId = grafo->arestas[0]->id;
@@ -610,19 +607,19 @@ int GAprimeiraAresta(Grafo* grafo) {
 
 /*
  * Retorna o menor ID de aresta estritamente maior que a1.
- * Retorna -1 se não houver outra aresta.
+ * Retorna 0 se não houver outra aresta.
  */
 int GAproximaAresta(Grafo* grafo, int a1) {
     if (grafo == NULL) {
-        return -1;
+        return 0;
     }
 
-    int proxima = -1;
+    int proxima = 0;
 
     for (int i = 0; i < grafo->qtdArestas; i++) {
         int id = grafo->arestas[i]->id;
 
-        if (id > a1 && (proxima == -1 || id < proxima)) {
+        if (id > a1 && (proxima == 0 || id < proxima)) {
             proxima = id;
         }
     }
@@ -632,7 +629,7 @@ int GAproximaAresta(Grafo* grafo, int a1) {
 
 int GInumeroVertices(Grafo* grafo) {
     if (grafo == NULL) {
-        return -1;
+        return 0;
     }
 
     return grafo->qtdVertices;
@@ -640,7 +637,7 @@ int GInumeroVertices(Grafo* grafo) {
 
 int GInumeroVerticesMax(Grafo* grafo) {
     if (grafo == NULL) {
-        return -1;
+        return 0;
     }
 
     return grafo->maxVertices;
@@ -648,7 +645,7 @@ int GInumeroVerticesMax(Grafo* grafo) {
 
 int GInumeroArestas(Grafo* grafo) {
     if (grafo == NULL) {
-        return -1;
+        return 0;
     }
 
     return grafo->qtdArestas;
@@ -656,7 +653,7 @@ int GInumeroArestas(Grafo* grafo) {
 
 int GInumeroArestasMax(Grafo* grafo) {
     if (grafo == NULL) {
-        return -1;
+        return 0;
     }
 
     return grafo->maxArestas;
@@ -666,7 +663,7 @@ int GIpegaGrau(Grafo* grafo, int v) {
     Vertice* vertice = buscaVerticePorId(grafo, v);
 
     if (vertice == NULL) {
-        return -1;
+        return 0;
     }
 
     int grau = 0;
@@ -682,7 +679,7 @@ int GIpegaGrau(Grafo* grafo, int v) {
 
 static int primeiraArestaIncidencia(Incidencia* lista) {
     if (lista == NULL) {
-        return -1;
+        return 0;
     }
 
     int menorId = lista->aresta->id;
@@ -700,13 +697,13 @@ static int primeiraArestaIncidencia(Incidencia* lista) {
 }
 
 static int proximaArestaIncidencia(Incidencia* lista, int a1) {
-    int proximoId = -1;
+    int proximoId = 0;
     Incidencia* atual = lista;
 
     while (atual != NULL) {
         int id = atual->aresta->id;
 
-        if (id > a1 && (proximoId == -1 || id < proximoId)) {
+        if (id > a1 && (proximoId == 0 || id < proximoId)) {
             proximoId = id;
         }
 
@@ -720,7 +717,7 @@ int GAprimaAresta(Grafo* grafo, int v) {
     Vertice* vertice = buscaVerticePorId(grafo, v);
 
     if (vertice == NULL) {
-        return -1;
+        return 0;
     }
 
     return primeiraArestaIncidencia(vertice->incidencias);
@@ -730,7 +727,7 @@ int GAproxAresta(Grafo* grafo, int v, int a1) {
     Vertice* vertice = buscaVerticePorId(grafo, v);
 
     if (vertice == NULL) {
-        return -1;
+        return 0;
     }
 
     return proximaArestaIncidencia(vertice->incidencias, a1);
@@ -740,7 +737,7 @@ int GAprimaEntrada(Grafo* grafo, int v) {
     Vertice* vertice = buscaVerticePorId(grafo, v);
 
     if (vertice == NULL) {
-        return -1;
+        return 0;
     }
 
     return primeiraArestaIncidencia(vertice->entradas);
@@ -750,7 +747,7 @@ int GAproxEntrada(Grafo* grafo, int v, int a1) {
     Vertice* vertice = buscaVerticePorId(grafo, v);
 
     if (vertice == NULL) {
-        return -1;
+        return 0;
     }
 
     return proximaArestaIncidencia(vertice->entradas, a1);
@@ -760,7 +757,7 @@ int GAprimaSaida(Grafo* grafo, int v) {
     Vertice* vertice = buscaVerticePorId(grafo, v);
 
     if (vertice == NULL) {
-        return -1;
+        return 0;
     }
 
     return primeiraArestaIncidencia(vertice->saidas);
@@ -770,7 +767,7 @@ int GAproxSaida(Grafo* grafo, int v, int a1) {
     Vertice* vertice = buscaVerticePorId(grafo, v);
 
     if (vertice == NULL) {
-        return -1;
+        return 0;
     }
 
     return proximaArestaIncidencia(vertice->saidas, a1);
@@ -780,7 +777,7 @@ int GBarestaLaco(Grafo* grafo, int a) {
     Aresta* aresta = buscaArestaPorId(grafo, a);
 
     if (aresta == NULL) {
-        return -1;
+        return 0;
     }
 
     if (aresta->alfa == aresta->omega) {
@@ -794,7 +791,7 @@ int GValfa(Grafo* grafo, int a) {
     Aresta* aresta = buscaArestaPorId(grafo, a);
 
     if (aresta == NULL) {
-        return -1;
+        return 0;
     }
 
     return aresta->alfa;
@@ -804,7 +801,7 @@ int GVomega(Grafo* grafo, int a) {
     Aresta* aresta = buscaArestaPorId(grafo, a);
 
     if (aresta == NULL) {
-        return -1;
+        return 0;
     }
 
     return aresta->omega;
@@ -814,11 +811,11 @@ int GVvizinho(Grafo* grafo, int v, int a) {
     Aresta* aresta = buscaArestaPorId(grafo, a);
 
     if (aresta == NULL) {
-        return -1;
+        return 0;
     }
 
     if (!GBexisteIdVertice(grafo, v)) {
-        return -1;
+        return 0;
     }
 
     if (aresta->alfa == v) {
@@ -829,7 +826,7 @@ int GVvizinho(Grafo* grafo, int v, int a) {
         return aresta->alfa;
     }
 
-    return -1;
+    return 0;
 }
 
 static void removeIncidenciasAresta(Incidencia** lista, Aresta* aresta) {
@@ -950,7 +947,17 @@ int GVremoveVertice(Grafo* grafo, int v) {
     return 1;
 }
 
+/* Carrega um grafo de arquivo como não dirigido (interface original). */
 Grafo* GGcarregaGrafo(char* f) {
+    return GGcarregaGrafoTipo(f, 0);
+}
+
+/*
+ * Carrega um grafo de arquivo escolhendo o tipo.
+ * O arquivo não informa a direção: quem chama decide se as linhas
+ * "v1 v2" representam arestas (v1,v2) dirigidas ou {v1,v2}.
+ */
+Grafo* GGcarregaGrafoTipo(char* f, int dirigido) {
     if (f == NULL) {
         return NULL;
     }
@@ -974,7 +981,7 @@ Grafo* GGcarregaGrafo(char* f) {
         return NULL;
     }
 
-    Grafo* grafo = GGcriaGrafo(qtdVertices, qtdArestas);
+    Grafo* grafo = GGcriaGrafoTipo(qtdVertices, qtdArestas, dirigido);
 
     if (grafo == NULL) {
         fclose(arquivo);
@@ -1116,9 +1123,9 @@ int main(void) {
         return 1;
     }
 
-    /* Cria arestas entre os IDs 0, 1 e 2. */
-    Aresta* a0 = GAcriaAresta(grafo, 0, 1);
-    Aresta* a1 = GAcriaAresta(grafo, 1, 2);
+    /* Cria arestas entre os IDs 1, 2 e 3. */
+    Aresta* a0 = GAcriaAresta(grafo, 1, 2);
+    Aresta* a1 = GAcriaAresta(grafo, 2, 3);
 
     if (a0 == NULL || a1 == NULL) {
         printf("Erro ao criar arestas.\n");
@@ -1126,26 +1133,26 @@ int main(void) {
         return 1;
     }
 
-    printf("Aresta 0 existe? %d\n",
-           GBexisteIdAresta(grafo, 0));
+    printf("Aresta 1 existe? %d\n",
+           GBexisteIdAresta(grafo, 1));
 
     printf("Aresta 5 existe? %d\n",
            GBexisteIdAresta(grafo, 5));
 
-    printf("Existe aresta de 0 para 1? %d\n",
-           GBexisteArestaDir(grafo, 0, 1));
+    printf("Existe aresta de 1 para 2? %d\n",
+           GBexisteArestaDir(grafo, 1, 2));
 
-    printf("Existe aresta de 1 para 0? %d\n",
-           GBexisteArestaDir(grafo, 1, 0));
+    printf("Existe aresta de 2 para 1? %d\n",
+           GBexisteArestaDir(grafo, 2, 1));
 
     printf("Primeira aresta: %d\n",
            GAprimeiraAresta(grafo));
 
-    printf("Proxima aresta apos 0: %d\n",
-           GAproximaAresta(grafo, 0));
-
     printf("Proxima aresta apos 1: %d\n",
            GAproximaAresta(grafo, 1));
+
+    printf("Proxima aresta apos 2: %d\n",
+           GAproximaAresta(grafo, 2));
 
     GGdestroiGrafo(grafo);
 
