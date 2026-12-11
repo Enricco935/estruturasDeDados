@@ -20,11 +20,26 @@ Arquivos
   grafos/                            arquivos de grafo para teste
 
 Grafos de exemplo (pasta grafos/)
-  figura1.txt          grafo dirigido da figura 1 do enunciado
-  figura2.txt          grafo nao dirigido da figura 2 do enunciado
-  ponderado.txt        grafo nao dirigido e conexo, 6 vertices e 9 arestas
-  ponderado_pesos.txt  pesos do ponderado.txt (opcao 7, depois 3)
-  buscas.txt           10 vertices com ciclos, para testar BEL e BEP (dirigido ou nao)
+  Os arquivos _pesos.txt sao carregados na opcao 7, depois 3.
+
+  figura1.txt     grafo dirigido da figura 1 do enunciado
+  figura2.txt     grafo nao dirigido da figura 2 do enunciado
+
+  Um exemplo para cada opcao (D = dirigido, N = nao dirigido):
+  gcaminho.txt + gcaminho_pesos.txt   opcao 10, D
+      1 ate 4: o caminho 1->3->2->4 (peso 3) ganha da aresta direta 1->2.
+      1 ate 6: nao tem caminho (6 so tem aresta de saida), imprime so "1".
+  agm.txt + agm_pesos.txt             opcao 11, N
+      pesos todos diferentes: AGM unica, a7,a8,a1,a9,a2 com peso 32.
+  bel.txt                             opcao 12, N
+      grade 3x3; partindo de 1 o nivel e a distancia ate o canto.
+  bep.txt                             opcao 13, D
+      partindo de 1 a BEP desce um caminho longo antes de voltar ao v4;
+      v10 nao e alcancado (so tem aresta de saida).
+  cmc.txt + cmc_pesos.txt             opcao 14, N
+      1 ate 6: aresta direta pesa 20, o mais curto usa 5 arestas e pesa 9.
+  cc.txt                              opcao 15, N
+      4 componentes: {1,4,7,10}, {2,5,8}, {3,9} e o vertice 6 isolado.
 
 Formato do arquivo de grafo
   1a linha: numero de vertices e numero de arestas
