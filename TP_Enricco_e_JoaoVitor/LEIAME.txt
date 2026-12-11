@@ -40,3 +40,12 @@ Arquivos .dot gerados automaticamente
   Opcao 10 (Gcaminho): caminho_A_B.dot, com o caminho de A ate B em vermelho
   Opcao 11 (AGM):      agm.dot, com as arestas da AGM em vermelho
   Para gerar a imagem: dot -Tpng agm.dot -o agm.png
+
+Tabelas .csv geradas automaticamente (separador ",")
+  Opcao 12 (BEL): bel_vX.csv, colunas ordem,vertice,pai,aresta,nivel,fila
+    nivel = numero de arestas desde o vertice X
+    fila  = conteudo da fila depois de processar o vertice
+  Opcao 13 (BEP): bep_vX.csv, colunas ordem,vertice,pai,aresta,descoberta,termino
+    descoberta/termino = tempo em que o vertice foi visitado e em que
+    a busca terminou de explorar tudo a partir dele
+  Vertices que a busca nao alcanca aparecem no fim, como "nao alcancado".

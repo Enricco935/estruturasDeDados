@@ -259,12 +259,19 @@ void opcaoAGM(void) {
     free(destaque);
 }
 
+/* a BEL e a BEP salvam a tabela automaticamente em bel_vX.csv / bep_vX.csv */
 void opcaoBEL(void) {
-    GbuscaLargura(grafo, dirigido, leVertice(grafo, "Vertice de partida: "));
+    int v = leVertice(grafo, "Vertice de partida: ");
+    char nome[64];
+    snprintf(nome, sizeof(nome), "bel_v%d.csv", v);
+    GbuscaLarguraCsv(grafo, dirigido, v, nome);
 }
 
 void opcaoBEP(void) {
-    GbuscaProfundidade(grafo, dirigido, leVertice(grafo, "Vertice de partida: "));
+    int v = leVertice(grafo, "Vertice de partida: ");
+    char nome[64];
+    snprintf(nome, sizeof(nome), "bep_v%d.csv", v);
+    GbuscaProfundidadeCsv(grafo, dirigido, v, nome);
 }
 
 void opcaoCMC(void) {

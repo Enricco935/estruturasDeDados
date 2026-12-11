@@ -12,4 +12,4 @@ tp: $(FONTES) *.h
 	$(CC) $(CFLAGS) $(FONTES) -o tp
 
 clean:
-	rm -f tp *.dot *.png
+	rm -f tp *.dot *.png *.csv

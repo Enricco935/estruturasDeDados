@@ -152,19 +152,85 @@ void GarvoreGeradoraMinima(Grafo g, float *pesos) {
    ============================================================ */
 
 /*
+ * Funções usadas pelas tabelas .csv da BEL e da BEP.
+ * O separador é "," porque o Excel/LibreOffice em português usa a
+ * vírgula como separador decimal; assim o arquivo abre já em colunas.
+ */
+
+/* abre o .csv e escreve o cabeçalho. Retorna NULL se não conseguir */
+static FILE *abreCsv(char *nome, char *cabecalho) {
+    if (nome == NULL)
+        return NULL;
+    FILE *arq = fopen(nome, "w");
+    if (arq == NULL)
+        printf("Nao foi possivel salvar %s\n", nome);
+    else
+        fprintf(arq, "%s\n", cabecalho);
+    return arq;
+}
+
+/* escreve as colunas "pai,aresta" de v ("-,-" para o vértice inicial) */
+static void csvPaiAresta(FILE *arq, int *pai, int *aresta, int v) {
+    if (pai[v] == 0)
+        fprintf(arq, "-,-");
+    else
+        fprintf(arq, "v%d,a%d", pai[v], aresta[v]);
+}
+
+/* vértices que não foram visitados vão no fim da tabela */
+static void csvNaoAlcancados(FILE *arq, int nv, int *visitado, int colunas) {
+    for (int v = 1; v <= nv; v++) {
+        if (visitado[v])
+            continue;
+        fprintf(arq, "-,v%d,nao alcancado", v);
+        for (int c = 3; c < colunas; c++)
+            fprintf(arq, ",-");
+        fprintf(arq, "\n");
+    }
+}
+
+static void fechaCsv(FILE *arq, char *nome) {
+    if (arq == NULL)
+        return;
+    if (fclose(arq) == 0)
+        printf("Tabela salva em %s\n", nome);
+    else
+        printf("Nao foi possivel salvar %s\n", nome);
+}
+
+/* ============================================================
+   BEL - Busca em largura
+   ============================================================ */
+
+/*
  * Usa a TAD Fila do primeiro trabalho. Como a fila guarda ponteiros,
  * colocamos nela o endereço de id[v], onde id[v] = v.
+ *
+ * Para a tabela guardamos também:
+ *   ordem[]  = vértices na ordem em que foram descobertos
+ *   fimFila[i] = quantos vértices já tinham sido descobertos depois
+ *                de processar ordem[i]
+ * Como a fila sai na mesma ordem em que entra, depois de processar
+ * ordem[i] a fila contém exatamente ordem[i+1] ... ordem[fimFila[i]-1].
  */
-void GbuscaLargura(Grafo g, int dirigido, int inicio) {
+void GbuscaLarguraCsv(Grafo g, int dirigido, int inicio, char *arquivoCsv) {
     int nv = GInumeroVertices(g);
     int *visitado = calloc(nv + 1, sizeof(int));
     int *id = malloc((nv + 1) * sizeof(int));
+    int *pai = calloc(nv + 1, sizeof(int));
+    int *aresta = calloc(nv + 1, sizeof(int));
+    int *nivel = calloc(nv + 1, sizeof(int));
+    int *ordem = malloc((nv + 1) * sizeof(int));
+    int *fimFila = malloc((nv + 1) * sizeof(int));
     for (int v = 1; v <= nv; v++)
         id[v] = v;
 
     Fila *fila = Fcria();
+    int descobertos = 0;   /* quantos já entraram na fila */
+    int processados = 0;   /* quantos já saíram da fila */
 
     visitado[inicio] = 1;
+    ordem[descobertos++] = inicio;
     Finsere(fila, &id[inicio]);
     printf("v%d", inicio);
 
@@ -177,44 +243,127 @@ void GbuscaLargura(Grafo g, int dirigido, int inicio) {
             int w = GVvizinho(g, a, u);
             if (!visitado[w]) {
                 visitado[w] = 1;
+                pai[w] = u;
+                aresta[w] = a;
+                nivel[w] = nivel[u] + 1;
+                ordem[descobertos++] = w;
                 printf(",a%d,v%d", a, w);
                 Finsere(fila, &id[w]);
             }
         }
+        fimFila[processados++] = descobertos;
     }
     printf("\n");
+
+    /* tabela: uma linha por vértice, na ordem de visita */
+    FILE *arq = abreCsv(arquivoCsv, "ordem,vertice,pai,aresta,nivel,fila");
+    if (arq != NULL) {
+        for (int i = 0; i < descobertos; i++) {
+            int v = ordem[i];
+            fprintf(arq, "%d,v%d,", i + 1, v);
+            csvPaiAresta(arq, pai, aresta, v);
+            fprintf(arq, ",%d,", nivel[v]);
+
+            if (fimFila[i] == i + 1)
+                fprintf(arq, "vazia");
+            for (int j = i + 1; j < fimFila[i]; j++)
+                fprintf(arq, "%sv%d", j == i + 1 ? "" : " ", ordem[j]);
+            fprintf(arq, "\n");
+        }
+        csvNaoAlcancados(arq, nv, visitado, 6);
+        fechaCsv(arq, arquivoCsv);
+    }
 
     Fdestroi(&fila);
     free(visitado);
     free(id);
+    free(pai);
+    free(aresta);
+    free(nivel);
+    free(ordem);
+    free(fimFila);
+}
+
+void GbuscaLargura(Grafo g, int dirigido, int inicio) {
+    GbuscaLarguraCsv(g, dirigido, inicio, NULL);
 }
 
 /* ============================================================
    BEP - Busca em profundidade
    ============================================================ */
 
+/* o que a busca vai anotando sobre cada vértice (para a tabela) */
+typedef struct {
+    int *visitado;
+    int *pai, *aresta;
+    int *descoberta, *termino;
+    int *ordem;      /* vértices na ordem de visita */
+    int visitados;   /* quantos já estão em ordem[] */
+    int tempo;       /* relógio: aumenta 1 a cada descoberta/término */
+} Busca;
+
 /* desce recursivamente pelo primeiro vizinho ainda não visitado */
-static void profundidade(Grafo g, int dirigido, int u, int *visitado) {
-    visitado[u] = 1;
+static void profundidade(Grafo g, int dirigido, int u, Busca *b) {
+    b->visitado[u] = 1;
+    b->descoberta[u] = ++b->tempo;
+    b->ordem[b->visitados++] = u;
 
     for (int a = primeira(g, dirigido, u); a != 0;
          a = proxima(g, dirigido, u, a)) {
         int w = GVvizinho(g, a, u);
-        if (!visitado[w]) {
+        if (!b->visitado[w]) {
+            b->pai[w] = u;
+            b->aresta[w] = a;
             printf(",a%d,v%d", a, w);
-            profundidade(g, dirigido, w, visitado);
+            profundidade(g, dirigido, w, b);
         }
     }
+
+    /* terminou de explorar tudo o que dá para alcançar a partir de u */
+    b->termino[u] = ++b->tempo;
+}
+
+void GbuscaProfundidadeCsv(Grafo g, int dirigido, int inicio,
+                           char *arquivoCsv) {
+    int nv = GInumeroVertices(g);
+    Busca b;
+    b.visitado = calloc(nv + 1, sizeof(int));
+    b.pai = calloc(nv + 1, sizeof(int));
+    b.aresta = calloc(nv + 1, sizeof(int));
+    b.descoberta = calloc(nv + 1, sizeof(int));
+    b.termino = calloc(nv + 1, sizeof(int));
+    b.ordem = malloc((nv + 1) * sizeof(int));
+    b.visitados = 0;
+    b.tempo = 0;
+
+    printf("v%d", inicio);
+    profundidade(g, dirigido, inicio, &b);
+    printf("\n");
+
+    /* tabela: uma linha por vértice, na ordem de visita */
+    FILE *arq = abreCsv(arquivoCsv,
+                        "ordem,vertice,pai,aresta,descoberta,termino");
+    if (arq != NULL) {
+        for (int i = 0; i < b.visitados; i++) {
+            int v = b.ordem[i];
+            fprintf(arq, "%d,v%d,", i + 1, v);
+            csvPaiAresta(arq, b.pai, b.aresta, v);
+            fprintf(arq, ",%d,%d\n", b.descoberta[v], b.termino[v]);
+        }
+        csvNaoAlcancados(arq, nv, b.visitado, 6);
+        fechaCsv(arq, arquivoCsv);
+    }
+
+    free(b.visitado);
+    free(b.pai);
+    free(b.aresta);
+    free(b.descoberta);
+    free(b.termino);
+    free(b.ordem);
 }
 
 void GbuscaProfundidade(Grafo g, int dirigido, int inicio) {
-    int *visitado = calloc(GInumeroVertices(g) + 1, sizeof(int));
-
-    printf("v%d", inicio);
-    profundidade(g, dirigido, inicio, visitado);
-    printf("\n");
-
-    free(visitado);
+    GbuscaProfundidadeCsv(g, dirigido, inicio, NULL);
 }
 
 /* ============================================================

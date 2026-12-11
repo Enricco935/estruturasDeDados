@@ -36,6 +36,26 @@ void GbuscaLargura(Grafo g, int dirigido, int inicio);
 /* BEP: histórico de visitação da busca em profundidade */
 void GbuscaProfundidade(Grafo g, int dirigido, int inicio);
 
+/*
+ * Iguais à BEL e à BEP, mas também salvam uma tabela .csv (separada
+ * por ",") com uma linha por vértice, na ordem de visita. Se
+ * arquivoCsv for NULL, não salvam nada.
+ *
+ * BEL: ordem,vertice,pai,aresta,nivel,fila
+ *   nivel = número de arestas desde o início
+ *   fila  = como a fila ficou depois de processar o vértice
+ *
+ * BEP: ordem,vertice,pai,aresta,descoberta,termino
+ *   descoberta/termino = tempo em que o vértice foi visitado e em que
+ *   a busca terminou de explorar tudo a partir dele (o contador
+ *   aumenta 1 a cada evento)
+ *
+ * Vértices que a busca não alcança aparecem no fim da tabela.
+ */
+void GbuscaLarguraCsv(Grafo g, int dirigido, int inicio, char *arquivoCsv);
+void GbuscaProfundidadeCsv(Grafo g, int dirigido, int inicio,
+                           char *arquivoCsv);
+
 /* CMC: caminho mais curto e a distância percorrida */
 void GcaminhoMaisCurto(Grafo g, float *pesos, int dirigido,
                        int inicio, int chegada);
