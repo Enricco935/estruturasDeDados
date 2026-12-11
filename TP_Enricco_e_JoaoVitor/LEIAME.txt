@@ -24,6 +24,7 @@ Grafos de exemplo (pasta grafos/)
   figura2.txt          grafo nao dirigido da figura 2 do enunciado
   ponderado.txt        grafo nao dirigido e conexo, 6 vertices e 9 arestas
   ponderado_pesos.txt  pesos do ponderado.txt (opcao 7, depois 3)
+  buscas.txt           10 vertices com ciclos, para testar BEL e BEP (dirigido ou nao)
 
 Formato do arquivo de grafo
   1a linha: numero de vertices e numero de arestas
